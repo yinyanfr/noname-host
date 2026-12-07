@@ -1,0 +1,23 @@
+services:
+  game:
+    # With the built-in proxy, do not publish even the loopback host HTTP port.
+    ports: !reset []
+  caddy:
+    image: caddy:2.11.2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN to your public DNS name}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - game
+
+volumes:
+  caddy-data:
+  caddy-config:

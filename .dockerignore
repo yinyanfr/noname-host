@@ -1,0 +1,12 @@
+.git
+node_modules
+data
+test
+test-results
+playwright-report
+*.log
+.env
+.env.*
+!.env.example
+plan.md
+AGENTS.md

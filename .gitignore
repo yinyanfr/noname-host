@@ -1,4 +1,7 @@
 # Logs
+data/
+test-results/
+playwright-report/
 logs
 *.log
 npm-debug.log*

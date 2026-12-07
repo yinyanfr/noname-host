@@ -1,0 +1,40 @@
+name: Real release smoke
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Upstream stable release tag
+        required: true
+        default: v1.11.6.2
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: docker build -t noname-host:smoke .
+      - name: Start an empty-volume installation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release }}
+        run: |
+          docker run -d --name noname-smoke --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL \
+            -e GITHUB_TOKEN -e RELEASE_TAG -e PUBLIC_URL=http://localhost:8080 \
+            -p 127.0.0.1:8080:8080 noname-host:smoke
+      - run: node test/wait-ready.js
+      - run: npm run test:browser
+      - name: Logs
+        if: always()
+        run: docker logs noname-smoke
+      - name: Cleanup
+        if: always()
+        run: docker rm -fv noname-smoke

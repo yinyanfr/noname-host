@@ -1,0 +1,31 @@
+{
+  "name": "noname-host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test --test-timeout=30000 test/*.test.js",
+    "test:browser": "node test/browser.smoke.js",
+    "check": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "finalhandler": "2.1.1",
+    "http-proxy-middleware": "4.2.2",
+    "proper-lockfile": "4.1.2",
+    "semver": "7.8.6",
+    "serve-static": "2.2.1",
+    "ws": "8.23.1",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "prettier": "3.10.2",
+    "yazl": "3.3.1"
+  }
+}

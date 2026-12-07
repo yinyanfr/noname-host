@@ -1,0 +1,25 @@
+services:
+  game:
+    image: ghcr.io/yinyanfr/noname-host:latest
+    init: true
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://noname.yinyan.fr
+      RELEASE_TAG: latest
+      # Optional: put a read-only public-repository token here if GitHub rate limits apply.
+      # Never commit a real token.
+      GITHUB_TOKEN: ""
+    volumes:
+      - game-data:/data
+    ports:
+      - "127.0.0.1:20826:8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+
+volumes:
+  game-data:
