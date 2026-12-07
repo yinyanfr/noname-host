@@ -14,11 +14,16 @@ try {
     const context = await browser.newContext({
       ignoreHTTPSErrors: process.env.SMOKE_IGNORE_HTTPS_ERRORS === "1",
     });
-    // Accept upstream GPL/touchscreen prompts; error dialogs still fail the test.
+    // Accept GPL/touchscreen prompts, but decline the optional clipboard invite.
+    // Accepting it opens an in-game text prompt over the normal lobby controls.
     const page = await context.newPage();
     page.on("dialog", async (dialog) => {
       if (dialog.type() === "alert") failures.push(dialog.message().slice(0, 500));
-      await dialog.accept();
+      if (dialog.type() === "confirm" && dialog.message().includes("是否输入邀请链接")) {
+        await dialog.dismiss();
+      } else {
+        await dialog.accept();
+      }
     });
     page.on("pageerror", (error) => failures.push(error.message));
     page.on("response", (response) => {
