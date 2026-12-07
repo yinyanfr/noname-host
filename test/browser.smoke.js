@@ -54,13 +54,15 @@ try {
           lobby: lib.hallURL,
           scope: worker.scope,
           display: manifest.display,
+          orientation: manifest.orientation,
           worker: worker.active.scriptURL,
         };
       });
       assert.ok(details, "Game UI and upstream worker must both be ready");
     }).toPass({ timeout: 120_000, intervals: [200, 500, 1000] });
     assert.match(details.lobby, /\/ws$/);
-    assert.equal(details.display, "standalone");
+    assert.equal(details.display, "fullscreen");
+    assert.equal(details.orientation, "landscape");
     assert.match(details.worker, /\/service-worker\.js$/);
     const devtools = await context.newCDPSession(page);
     const appManifest = await devtools.send("Page.getAppManifest");

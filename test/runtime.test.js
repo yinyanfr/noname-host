@@ -31,7 +31,9 @@ test("static game, read-only APIs, PWA and real websocket upgrade", async (t) =>
   assert.match(module.headers.get("content-type"), /javascript/);
   assert.equal(module.headers.get("cache-control"), "no-cache");
   assert.match(await (await get("/host/config.js")).text(), /wss:\/\/game.example.com\/ws/);
-  assert.equal((await (await get("/host/manifest.webmanifest")).json()).display, "standalone");
+  const manifest = await (await get("/host/manifest.webmanifest")).json();
+  assert.equal(manifest.display, "fullscreen");
+  assert.equal(manifest.orientation, "landscape");
   const png = Buffer.from(await (await get("/host/icon-512.png")).arrayBuffer());
   assert.equal(png.readUInt32BE(16), 512);
   const range = await get("/sample.txt", { headers: { Range: "bytes=2-4" } });

@@ -1,6 +1,10 @@
 # noname-host
 
+无名杀上游仓库：[libnoname/noname](https://github.com/libnoname/noname)。
+
 无名杀的独立 Docker 托管层：启动时获取上游正式 release，提供只读网页、同源 WSS 大厅及 PWA 安装配置。不 fork 游戏，不追踪上游 `main`。
+
+**重启自动更新游戏：**默认 `RELEASE_TAG=latest` 时，容器每次启动或重启都会检查上游最新正式 release；发现新版本后自动下载、校验并安装，无需重新构建或拉取托管镜像。更新仅在启动时进行，重启会中断对局；更新失败时保留并使用通过探测的兼容旧版，首次安装失败则退出。固定 `RELEASE_TAG` 后不会自动升级到其他版本。
 
 ## 使用 GHCR 镜像部署（推荐）
 
@@ -181,6 +185,7 @@ docker compose -f compose.yaml -f deploy/compose.caddy.yaml up -d --build
 - 打开站点，进入“联机”模式；地址默认使用本站 `/ws`，例如 `wss://noname.example.com/ws`。
 - 用户保存的 `last_ip` 和自定义大厅设置优先，不会被覆盖；需要时手动填入完整 WSS 地址。
 - Chrome/Android 使用浏览器的安装入口；iOS Safari 使用“分享 → 添加到主屏幕”。安装入口由平台决定，不能保证自动弹窗。
+- PWA manifest 请求横屏（`orientation: landscape`）及全屏（`display: fullscreen`）；仅在支持的平台以安装应用方式启动时生效，不保证普通浏览器标签页或 iOS 强制横屏、全屏。
 - 保留上游 JIT Service Worker，不安装第二套 worker，不全量缓存音频/图片，也不承诺离线游戏。
 
 ## 更新、固定版本与回退
